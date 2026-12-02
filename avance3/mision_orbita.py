@@ -83,3 +83,57 @@ OPCION_SALIR = 3
 
 
 # ============================================================
+# EJEMPLO 2: Preparación, lectura y cálculo de recursos
+# ============================================================
+# Componente A: Preparación y autorización
+# ============================================================
+def mostrar_destinos():
+    # Se recorre la tupla DESTINOS; el contador da el número de la opción
+    print("Destinos disponibles:")
+    numero = 1
+    for destino in DESTINOS:
+        print(f"{numero}. {destino[DES_NOMBRE]} ({destino[DES_DIAS]} días)")
+        numero = numero + 1
+
+
+def leer_recursos():
+    # El orden de lectura es el de RECURSOS, que es el orden de la lista
+    recursos = []
+    for recurso in RECURSOS:
+        cantidad = int(input("Cantidad disponible de " + recurso + ": "))
+        recursos.append(cantidad)
+    return recursos
+
+
+def calcular_requeridos(dias_viaje, tripulantes):
+    # Fórmulas del Avance 1: ida y vuelta (TRAYECTOS) más una reserva
+    requeridos = []
+    combustible = dias_viaje * CONSUMO_COMBUSTIBLE_DIA * TRAYECTOS + RESERVA_COMBUSTIBLE
+    oxigeno = (dias_viaje * CONSUMO_OXIGENO_TRIPULANTE * TRAYECTOS * tripulantes
+               + OXIGENO_EMERGENCIA)
+    energia = dias_viaje * CONSUMO_ENERGIA_DIA * TRAYECTOS + ENERGIA_EXPLORACION
+    provisiones = (dias_viaje * tripulantes * CONSUMO_PROVISIONES_TRIPULANTE * TRAYECTOS
+                   + PROVISIONES_ADICIONALES)
+    requeridos.append(combustible)
+    requeridos.append(oxigeno)
+    requeridos.append(energia)
+    requeridos.append(provisiones)
+    return requeridos
+
+
+def mostrar_resumen(nombre_mision, nombre_destino, dias_viaje, tripulantes,
+                    disponibles, requeridos):
+    print("Misión: " + nombre_mision)
+    print("Destino: " + nombre_destino)
+    print(f"Duración del viaje de ida: {dias_viaje} días")
+    print(f"Tripulantes: {tripulantes}")
+    for i in range(len(RECURSOS)):
+        print(RECURSOS[i].capitalize() + f": disponible {disponibles[i]} | requerido {requeridos[i]}")
+    # El margen indica cuánto combustible sobra después de cubrir lo requerido
+    margen = disponibles[COMBUSTIBLE] - requeridos[COMBUSTIBLE]
+    print(f"Margen adicional de combustible: {margen} unidades")
+    if margen < MARGEN_MINIMO_COMBUSTIBLE:
+        print("Advertencia: el margen adicional de combustible es bajo.")
+
+
+# ============================================================
