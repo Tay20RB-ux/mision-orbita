@@ -137,3 +137,15 @@ def mostrar_resumen(nombre_mision, nombre_destino, dias_viaje, tripulantes,
 
 
 # ============================================================
+# EJEMPLO 3: Autorización mediante recorrido de recursos
+# ============================================================
+def autorizar_lanzamiento(disponibles, requeridos):
+    # Se autoriza solo si todos los recursos cubren lo requerido
+    autorizado = True
+    for i in range(len(RECURSOS)):
+        if disponibles[i] < requeridos[i]:
+            autorizado = False
+    return autorizado
+
+
+# ============================================================
