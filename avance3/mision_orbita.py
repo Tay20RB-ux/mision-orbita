@@ -336,3 +336,75 @@ def regresar(recursos, dias_viaje, tripulantes):
 
 
 # ============================================================
+# EJEMPLO 7: Reporte, bitácora ordenada y ejecución
+# ============================================================
+# Componente E: Reporte final ordenado
+# ============================================================
+def obtener_puntos_actividad(fila):
+    # Criterio de sorted(): la columna de puntos de la bitácora
+    puntos = fila[BIT_PUNTOS]
+    return puntos
+
+
+def ordenar_bitacora(bitacora):
+    # sorted() devuelve una matriz nueva y conserva el orden de los empates
+    ordenada = sorted(bitacora, key=obtener_puntos_actividad, reverse=True)
+    return ordenada
+
+
+def mostrar_reporte(mision, bitacora):
+    print("=== REPORTE FINAL ===")
+    print("Misión: " + mision[MIS_NOMBRE])
+    print("Destino: " + mision[MIS_DESTINO])
+    print("Resultado: " + mision[MIS_RESULTADO])
+    print(f"Puntos científicos: {mision[MIS_PUNTOS]}")
+    print("Bitácora de exploración (de mayor a menor puntaje):")
+    if len(bitacora) == 0:
+        print("Sin actividades registradas.")
+    else:
+        ordenada = ordenar_bitacora(bitacora)
+        for fila in ordenada:
+            print(f"#{fila[BIT_NUMERO]} {fila[BIT_ACTIVIDAD]} - {fila[BIT_PUNTOS]} puntos")
+
+
+def ejecutar_mision(numero):
+    # Valores por defecto de una misión que no llega a ejecutarse
+    print("=== PLANIFICACIÓN ===")
+    nombre_mision = input("Nombre de la misión: ")
+    tripulantes = int(input("Cantidad de tripulantes: "))
+    mostrar_destinos()
+    opcion = int(input("Seleccione un destino: "))
+    bitacora = []
+    nombre_destino = "Ninguno"
+    resultado = RESULTADOS[RES_NO_PLANIFICADA]
+    if opcion < 1 or opcion > len(DESTINOS):
+        print("Opción de destino no válida. La misión no puede planificarse.")
+    else:
+        destino = DESTINOS[opcion - 1]
+        nombre_destino = destino[DES_NOMBRE]
+        dias_viaje = destino[DES_DIAS]
+        disponibles = leer_recursos()
+        requeridos = calcular_requeridos(dias_viaje, tripulantes)
+        mostrar_resumen(nombre_mision, nombre_destino, dias_viaje, tripulantes,
+                        disponibles, requeridos)
+        autorizado = autorizar_lanzamiento(disponibles, requeridos)
+        if autorizado:
+            print("Lanzamiento autorizado.")
+            print("=== VIAJE DE IDA ===")
+            recursos = viajar_al_destino(disponibles, dias_viaje, tripulantes)
+            print(f"La nave llegó a {nombre_destino} en {dias_viaje} días.")
+            mostrar_recursos(recursos)
+            bitacora = explorar(recursos)
+            mostrar_resumen_exploracion(bitacora, recursos)
+            # regresar() decide entre regreso exitoso, interrumpido o tripulación varada
+            resultado = regresar(recursos, dias_viaje, tripulantes)
+        else:
+            print("Lanzamiento no autorizado. La misión debe ser revisada.")
+            resultado = RESULTADOS[RES_NO_AUTORIZADA]
+    puntos = calcular_puntos(bitacora)
+    mision = [numero, nombre_mision, nombre_destino, resultado, puntos]
+    mostrar_reporte(mision, bitacora)
+    return mision
+
+
+# ============================================================
