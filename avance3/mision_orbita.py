@@ -408,3 +408,60 @@ def ejecutar_mision(numero):
 
 
 # ============================================================
+# EJEMPLO 8: Menú principal e historial con sorted()
+# ============================================================
+# Componente F: Menú principal e historial de misiones
+# ============================================================
+def mostrar_menu_principal():
+    print("===== MISIÓN ÓRBITA =====")
+    print("1. Planificar y ejecutar una misión")
+    print("2. Ver historial de misiones")
+    print("3. Salir")
+
+
+def obtener_puntos_mision(mision):
+    # Criterio de sorted(): la columna de puntos del historial
+    puntos = mision[MIS_PUNTOS]
+    return puntos
+
+
+def ordenar_historial(historial):
+    # El historial original no cambia: sorted() devuelve una matriz nueva
+    ordenado = sorted(historial, key=obtener_puntos_mision, reverse=True)
+    return ordenado
+
+
+def linea_mision(mision):
+    texto = (f"#{mision[MIS_NUMERO]} {mision[MIS_NOMBRE]} | {mision[MIS_DESTINO]}"
+             f" | {mision[MIS_RESULTADO]} | {mision[MIS_PUNTOS]} puntos")
+    return texto
+
+
+def mostrar_historial(historial):
+    print("=== HISTORIAL DE MISIONES ===")
+    if len(historial) == 0:
+        print("No hay misiones registradas.")
+    else:
+        ordenado = ordenar_historial(historial)
+        for mision in ordenado:
+            texto = linea_mision(mision)
+            print(texto)
+
+
+def main():
+    historial = []
+    opcion = 0
+    while opcion != OPCION_SALIR:
+        mostrar_menu_principal()
+        opcion = int(input("Seleccione una opción: "))
+        if opcion == OPCION_PLANIFICAR:
+            mision = ejecutar_mision(len(historial) + 1)
+            historial.append(mision)
+        elif opcion == OPCION_HISTORIAL:
+            mostrar_historial(historial)
+        elif opcion != OPCION_SALIR:
+            print("Opción no válida.")
+    print("Fin del sistema Misión Órbita.")
+
+
+main()
