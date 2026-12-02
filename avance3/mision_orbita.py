@@ -206,3 +206,73 @@ def mostrar_recursos(recursos):
 
 
 # ============================================================
+# EJEMPLO 5: Exploración y bitácora
+# ============================================================
+# Componente C: Exploración con bitácora
+# ============================================================
+def mostrar_menu_actividades():
+    numero = 1
+    for actividad in ACTIVIDADES:
+        print(f"{numero}. {actividad[ACT_NOMBRE]}")
+        numero = numero + 1
+    # La opción de finalizar es la cantidad de actividades + 1
+    print(f"{len(ACTIVIDADES) + 1}. Finalizar exploración")
+
+
+def explorar(recursos):
+    print("=== EXPLORACIÓN ===")
+    bitacora = []
+    explorando = True
+    while explorando:
+        mostrar_menu_actividades()
+        opcion = int(input("Seleccione una actividad: "))
+        if opcion == len(ACTIVIDADES) + 1:
+            print("Exploración finalizada por la tripulación.")
+            explorando = False
+        elif opcion >= 1 and opcion <= len(ACTIVIDADES):
+            actividad = ACTIVIDADES[opcion - 1]
+            # Se verifica el costo completo antes de descontar cualquier recurso
+            if (recursos[COMBUSTIBLE] >= actividad[ACT_COMBUSTIBLE]
+                    and recursos[ENERGIA] >= actividad[ACT_ENERGIA]
+                    and recursos[PROVISIONES] >= actividad[ACT_PROVISIONES]):
+                recursos[COMBUSTIBLE] = recursos[COMBUSTIBLE] - actividad[ACT_COMBUSTIBLE]
+                recursos[ENERGIA] = recursos[ENERGIA] - actividad[ACT_ENERGIA]
+                recursos[PROVISIONES] = recursos[PROVISIONES] - actividad[ACT_PROVISIONES]
+                numero_fila = len(bitacora) + 1
+                bitacora.append([numero_fila, actividad[ACT_NOMBRE], actividad[ACT_PUNTOS]])
+                print(f"Actividad realizada: {actividad[ACT_NOMBRE]}. "
+                      f"Puntos obtenidos: {actividad[ACT_PUNTOS]}")
+            else:
+                print("Recursos insuficientes para realizar la actividad. "
+                      "La exploración finaliza.")
+                explorando = False
+        else:
+            print("Opción no válida.")
+    return bitacora
+
+
+def contar_actividad(bitacora, nombre_actividad):
+    cantidad = 0
+    for fila in bitacora:
+        if fila[BIT_ACTIVIDAD] == nombre_actividad:
+            cantidad = cantidad + 1
+    return cantidad
+
+
+def calcular_puntos(bitacora):
+    total = 0
+    for fila in bitacora:
+        total = total + fila[BIT_PUNTOS]
+    return total
+
+
+def mostrar_resumen_exploracion(bitacora, recursos):
+    print(f"Actividades realizadas: {len(bitacora)}")
+    muestras = contar_actividad(bitacora, "Recolectar muestra")
+    print(f"Muestras recolectadas: {muestras}")
+    puntos = calcular_puntos(bitacora)
+    print(f"Puntos científicos: {puntos}")
+    mostrar_recursos(recursos)
+
+
+# ============================================================
