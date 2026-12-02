@@ -276,3 +276,63 @@ def mostrar_resumen_exploracion(bitacora, recursos):
 
 
 # ============================================================
+# EJEMPLO 6: Regreso, supervivencia y min()
+# ============================================================
+# Componente D: Regreso y supervivencia
+# ============================================================
+def puede_regresar(recursos, dias_viaje):
+    # Aquí no se exige la reserva de 10 unidades, solo el combustible del regreso
+    puede = recursos[COMBUSTIBLE] >= dias_viaje * CONSUMO_COMBUSTIBLE_DIA
+    return puede
+
+
+def calcular_supervivencia(recursos, tripulantes):
+    # Días completos que alcanza cada recurso vital (división entera)
+    dias_por_recurso = []
+    dias_por_recurso.append(recursos[OXIGENO] // (tripulantes * CONSUMO_OXIGENO_TRIPULANTE))
+    dias_por_recurso.append(recursos[ENERGIA] // CONSUMO_ENERGIA_DIA)
+    dias_por_recurso.append(recursos[PROVISIONES] // (tripulantes * CONSUMO_PROVISIONES_TRIPULANTE))
+    return dias_por_recurso
+
+
+def obtener_limitantes(dias_por_recurso, minimo):
+    # Si hay empate en el menor valor, hay más de un recurso limitante
+    limitantes = []
+    for i in range(len(dias_por_recurso)):
+        if dias_por_recurso[i] == minimo:
+            limitantes.append(RECURSOS_VITALES[i])
+    return limitantes
+
+
+def regresar(recursos, dias_viaje, tripulantes):
+    print("=== REGRESO ===")
+    puede = puede_regresar(recursos, dias_viaje)
+    if puede:
+        dias_completados = simular_trayecto(recursos, dias_viaje, tripulantes)
+        if dias_completados == dias_viaje:
+            print("La tripulación regresó exitosamente a la Tierra.")
+            mostrar_recursos(recursos)
+            resultado = RESULTADOS[RES_EXITOSO]
+        else:
+            print(f"El regreso se interrumpió en el día {dias_completados + 1}.")
+            consumo = calcular_consumo_diario(tripulantes)
+            for i in range(len(RECURSOS)):
+                if recursos[i] < consumo[i]:
+                    print("Recurso insuficiente: " + RECURSOS[i])
+            print("La tripulación no completó el regreso.")
+            resultado = RESULTADOS[RES_INTERRUMPIDO]
+    else:
+        print("La tripulación quedó varada en el destino.")
+        dias_por_recurso = calcular_supervivencia(recursos, tripulantes)
+        for i in range(len(RECURSOS_VITALES)):
+            print(f"Días por {RECURSOS_VITALES[i]}: {dias_por_recurso[i]}")
+        minimo = min(dias_por_recurso)
+        limitantes = obtener_limitantes(dias_por_recurso, minimo)
+        texto_limitantes = ", ".join(limitantes)
+        print(f"Supervivencia estimada: {minimo} días")
+        print("Recurso(s) limitante(s): " + texto_limitantes)
+        resultado = RESULTADOS[RES_VARADA]
+    return resultado
+
+
+# ============================================================
