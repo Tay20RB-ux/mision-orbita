@@ -149,3 +149,60 @@ def autorizar_lanzamiento(disponibles, requeridos):
 
 
 # ============================================================
+# EJEMPLO 4: Viaje, simulación y recursos restantes
+# ============================================================
+# Componente B: Viaje de ida
+# ============================================================
+def calcular_consumo_diario(tripulantes):
+    # Consumo de un día, en el orden de RECURSOS
+    consumo = []
+    consumo.append(CONSUMO_COMBUSTIBLE_DIA)
+    consumo.append(tripulantes * CONSUMO_OXIGENO_TRIPULANTE)
+    consumo.append(CONSUMO_ENERGIA_DIA)
+    consumo.append(tripulantes * CONSUMO_PROVISIONES_TRIPULANTE)
+    return consumo
+
+
+def viajar_al_destino(recursos, dias_viaje, tripulantes):
+    # La misión ya fue autorizada: se descuenta todo el viaje de una vez
+    consumo = calcular_consumo_diario(tripulantes)
+    for i in range(len(RECURSOS)):
+        recursos[i] = recursos[i] - consumo[i] * dias_viaje
+    return recursos
+
+
+def recursos_alcanzan(recursos, consumo):
+    # Verdadero solo si cada recurso cubre el consumo de un día
+    alcanzan = True
+    for i in range(len(RECURSOS)):
+        if recursos[i] < consumo[i]:
+            alcanzan = False
+    return alcanzan
+
+
+def simular_trayecto(recursos, dias, tripulantes):
+    # Simula el trayecto día a día; la lista recursos se modifica en el lugar
+    consumo = calcular_consumo_diario(tripulantes)
+    dias_completados = 0
+    puede_continuar = True
+    while dias_completados < dias and puede_continuar:
+        alcanzan = recursos_alcanzan(recursos, consumo)
+        if alcanzan:
+            for i in range(len(RECURSOS)):
+                recursos[i] = recursos[i] - consumo[i]
+            dias_completados = dias_completados + 1
+            print(f"Día {dias_completados} | Combustible: {recursos[COMBUSTIBLE]}"
+                  f" | Oxígeno: {recursos[OXIGENO]} | Energía: {recursos[ENERGIA]}"
+                  f" | Provisiones: {recursos[PROVISIONES]}")
+        else:
+            puede_continuar = False
+    return dias_completados
+
+
+def mostrar_recursos(recursos):
+    print("Recursos restantes:")
+    for i in range(len(RECURSOS)):
+        print("- " + RECURSOS[i].capitalize() + f": {recursos[i]} unidades")
+
+
+# ============================================================
